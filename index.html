@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Birthday Game 🎀</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg,#ffd6e8,#ffeaf5);
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+}
+
+h1 {
+    color: #ff4d88;
+    margin-top: 20px;
+}
+
+#score {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+#gameArea {
+    position: relative;
+    width: 100vw;
+    height: 75vh;
+}
+
+.player {
+    position: absolute;
+    bottom: 10px;
+    left: 45%;
+    font-size: 45px;
+}
+
+.heart {
+    position: absolute;
+    font-size: 30px;
+    animation: fall linear;
+}
+
+@keyframes fall {
+    from { top: -50px; }
+    to { top: 100vh; }
+}
+
+#finalMessage {
+    display: none;
+    font-size: 28px;
+    padding: 30px;
+    color: #ff4d88;
+}
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: pink;
+    top: -10px;
+    animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Collect 15 Hearts to Unlock Your Surprise 🎀</h1>
+<div id="score">Hearts: 0</div>
+
+<div id="gameArea">
+    <div class="player">🎂</div>
+</div>
+
+<div id="finalMessage">
+    🧁💖 HAPPY BIRTHDAY ANU BACCHA 💖🧁 <br><br>
+    You Deserve All The Love 💕✨<br><br>
+    You collected all the hearts because you truly deserve every bit of happiness in this world.  
+    No matter the distance, we are always with you. 🎀💗
+</div>
+
+<script>
+let score = 0;
+let player = document.querySelector(".player");
+let gameArea = document.getElementById("gameArea");
+
+document.addEventListener("mousemove", function(e) {
+    player.style.left = e.clientX - 25 + "px";
+});
+
+function createHeart() {
+    let heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.animationDuration = "4s";
+    gameArea.appendChild(heart);
+
+    let fallInterval = setInterval(() => {
+        let heartRect = heart.getBoundingClientRect();
+        let playerRect = player.getBoundingClientRect();
+
+        if (
+            heartRect.bottom >= playerRect.top &&
+            heartRect.left < playerRect.right &&
+            heartRect.right > playerRect.left
+        ) {
+            score++;
+            document.getElementById("score").innerText = "Hearts: " + score;
+            heart.remove();
+            clearInterval(fallInterval);
+
+            if (score >= 15) {
+                endGame();
+            }
+        }
+    }, 50);
+
+    setTimeout(() => {
+        heart.remove();
+        clearInterval(fallInterval);
+    }, 4000);
+}
+
+function endGame() {
+    gameArea.style.display = "none";
+    document.getElementById("score").style.display = "none";
+    document.querySelector("h1").style.display = "none";
+    document.getElementById("finalMessage").style.display = "block";
+    launchConfetti();
+}
+
+function launchConfetti() {
+    for (let i = 0; i < 100; i++) {
+        let confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.background = ["#ff4d88","#ff99cc","#ffd6e8","#ff66a3"][Math.floor(Math.random()*4)];
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + "s";
+        document.body.appendChild(confetti);
+
+        setTimeout(() => {
+            confetti.remove();
+        }, 3000);
+    }
+}
+
+setInterval(createHeart, 800);
+</script>
+
+</body>
+</html>
